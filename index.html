@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verve AI Studio | AI Tools & Bespoke App Development</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scroll from off-canvas elements */
+        }
+
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.9); /* slate-900 with alpha */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* --- Gradient Style Definition --- */
+        .ai-gradient {
+            background: linear-gradient(to right, #22D3EE, #8B5CF6); /* Cyan to Violet */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: #fff; 
+        }
+        
+        /* Utility class to enforce solid white text where gradient is not desired */
+        .text-white-force {
+            color: white !important;
+            -webkit-text-fill-color: white !important;
+            display: inline-block;
+        }
+
+        .bg-gradient-purple-cyan {
+            background: linear-gradient(135deg, #8B5CF6 0%, #22D3EE 100%);
+        }
+
+        .card-shadow {
+            box-shadow: 0 0 40px -5px rgba(6, 182, 212, 0.15); /* Soft cyan glow */
+        }
+        
+        /* Logo transition styling */
+        #nav-logo-text {
+            transition: innerHTML 0.3s ease, opacity 0.3s ease;
+        }
+
+        /* --- Drawer Styles (Applied to Pricing) --- */
+        .slide-drawer {
+            transform: translateX(-100%);
+            transition: transform 0.4s cubic-bezier(0.8, 0, 0.2, 1); /* Custom smooth transition */
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+            -webkit-overflow-scrolling: touch; /* Ensure smooth scrolling on mobile */
+        }
+
+        .slide-drawer.is-open {
+            transform: translateX(0);
+        }
+
+        #overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        
+        #overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Tool Card specific discount banner */
+        .discount-banner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            text-align: center;
+            padding: 8px 0;
+            background-color: #DC2626; /* red-600 */
+            border-top-left-radius: 0.75rem; /* rounded-xl */
+            border-top-right-radius: 0.75rem; /* rounded-xl */
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 700; /* font-bold */
+            color: white;
+            z-index: 10;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'slate-950': '#020617',
+                        'ai-blue': '#22D3EE',
+                        'ai-purple': '#8B5CF6',
+                        'ai-pink': '#EC4899', /* pink-500 */
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-gray-100 antialiased selection:bg-ai-blue selection:text-slate-950">
+
+    <!-- Pricing Drawer Overlay -->
+    <div id="overlay" onclick="closePricingPanel()" class="fixed inset-0 bg-black/70 z-[90]"></div>
+
+    <!-- Pricing Drawer - Slides in from the left -->
+    <div id="pricing-drawer" class="slide-drawer fixed top-0 left-0 h-full w-full md:w-[480px] bg-slate-900 z-[100] flex flex-col">
+        
+        <!-- FIXED HEADER (Always visible) -->
+        <div class="p-6 sm:p-8 flex justify-between items-center sticky top-0 bg-slate-900 border-b border-gray-800 z-10">
+            <h2 class="text-3xl font-extrabold tracking-tighter text-white">
+                Verve AI <span class="ai-gradient">Pricing</span>
+            </h2>
+            <button onclick="closePricingPanel()" class="text-gray-400 hover:text-ai-blue transition-colors p-2 rounded-full hover:bg-slate-800 flex-shrink-0">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+        </div>
+        
+        <!-- SCROLLABLE CONTENT -->
+        <div class="flex-grow overflow-y-auto p-6 sm:p-8 pt-0">
+            
+            <!-- Pricing Cards Container -->
+            <div class="space-y-8">
+                
+                <!-- Plan 1: Free Tier -->
+                <div class="bg-slate-950 rounded-xl p-6 border-2 border-gray-800 transition-all duration-300 hover:border-ai-blue/50">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-2xl font-bold text-white">Free Trial</h3>
+                        <p class="text-4xl font-extrabold text-ai-blue">$0</p>
+                    </div>
+                    <p class="text-gray-400 mb-6">Perfect for trying out our agents.</p>
+                    
+                    <a href="#tools" onclick="closePricingPanel()" class="block w-full text-center py-3 bg-slate-800 text-gray-300 font-bold rounded-full hover:bg-slate-700 transition-colors text-sm">
+                        Start Your Free Trial
+                    </a>
+
+                    <ul class="mt-6 space-y-3 text-gray-300 text-sm">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-ai-blue mt-1 mr-3 flex-shrink-0"></i>
+                            <span>Access to all Public AI Agents</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-ai-blue mt-1 mr-3 flex-shrink-0"></i>
+                            <span><strong class="text-white">Limited Daily Credits</strong> (100 messages/generations per day)</span>
+                        </li>
+                        <li class="flex items-start text-gray-500">
+                            <i class="fas fa-times-circle text-gray-600 mt-1 mr-3 flex-shrink-0"></i>
+                            <span>No priority support & custom API access</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- PREMIUM CARD 1: Syloq Premium (Target ID: syloq-premium-card) -->
+                <div id="syloq-premium-card" class="bg-slate-950 rounded-xl p-6 border-2 border-ai-blue transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/20 relative">
+                    <div class="absolute top-0 right-0 -mt-3 -mr-3 px-3 py-1 bg-red-600 text-white font-bold text-xs rounded-full shadow-lg transform rotate-3">
+                        FOUNDER OFFER
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">Syloq Premium</h3>
+                            <p class="text-xs text-ai-blue font-bold uppercase tracking-wide mt-1">Lifetime License</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-medium text-gray-500 line-through">$79</p>
+                            <p class="text-4xl font-extrabold text-white">$39</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-6 text-sm">One-time payment. Own the AI Web Builder forever.</p>
+
+                    <a href="mailto:verveaistudio@atomicmail.io?subject=Syloq%20Premium%20Lifetime%20License%20Inquiry" class="block w-full text-center py-3 bg-ai-blue text-slate-950 font-bold rounded-full hover:bg-white transition-colors shadow-md shadow-cyan-500/30 text-sm">
+                        Get Lifetime Access
+                    </a>
+
+                    <ul class="mt-6 space-y-3 text-gray-300 text-sm">
+                        <li class="flex items-start">
+                            <i class="fas fa-infinity text-ai-blue mt-1 mr-3 flex-shrink-0"></i>
+                            <span><strong class="text-white">Unlimited</strong> Web Generation</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-code text-ai-blue mt-1 mr-3 flex-shrink-0"></i>
+                            <span>Full Source Code Export</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-store text-ai-blue mt-1 mr-3 flex-shrink-0"></i>
+                            <span>E-commerce & Marketplace Kits</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-bolt text-ai-blue mt-1 mr-3 flex-shrink-0"></i>
+                            <span>Priority Processing Speed</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- NEW PREMIUM CARD 2: Aiko Premium (Target ID: aiko-premium-card) -->
+                <div id="aiko-premium-card" class="bg-slate-950 rounded-xl p-6 border-2 border-ai-pink transition-all duration-300 hover:shadow-lg hover:shadow-pink-500/20 relative">
+                    <div class="absolute top-0 right-0 -mt-3 -mr-3 px-3 py-1 bg-red-600 text-white font-bold text-xs rounded-full shadow-lg transform rotate-3">
+                        FOUNDER OFFER
+                    </div>
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">Aiko Premium</h3>
+                            <p class="text-xs text-ai-pink font-bold uppercase tracking-wide mt-1">Lifetime License</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-medium text-gray-500 line-through">$49</p>
+                            <p class="text-4xl font-extrabold text-white">$25</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-6 text-sm">One-time payment. Secure your virtual partner for life.</p>
+
+                    <a href="mailto:verveaistudio@atomicmail.io?subject=Aiko%20Premium%20Lifetime%20License%20Inquiry" class="block w-full text-center py-3 bg-ai-pink text-slate-950 font-bold rounded-full hover:bg-white transition-colors shadow-md shadow-pink-500/30 text-sm">
+                        Get Lifetime Access
+                    </a>
+
+                    <ul class="mt-6 space-y-3 text-gray-300 text-sm">
+                        <li class="flex items-start">
+                            <i class="fas fa-infinity text-ai-pink mt-1 mr-3 flex-shrink-0"></i>
+                            <span><strong class="text-white">Unlimited</strong> Messaging & Interactions</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-brain text-ai-pink mt-1 mr-3 flex-shrink-0"></i>
+                            <span>Enhanced Personal Memory System</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-heart text-ai-pink mt-1 mr-3 flex-shrink-0"></i>
+                            <span>Exclusive Virtual Relationship Core</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-bolt text-ai-pink mt-1 mr-3 flex-shrink-0"></i>
+                            <span>Priority Processing Speed</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Plan 3: Premium - GENERAL MONTHLY PLAN -->
+                <div class="bg-slate-950 rounded-xl p-6 border-2 border-ai-purple transition-all duration-300 card-shadow">
+                    
+                    <div> 
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-2xl font-bold text-ai-purple">All-Access Pass</h3>
+                            <div>
+                                <p class="text-4xl font-extrabold text-white text-right">$49</p>
+                                <p class="text-gray-500 text-sm -mt-1 text-right">per month</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-400 mb-6">Unlimited monthly access to ALL current and future tools.</p>
+
+                        <a href="mailto:verveaistudio@atomicmail.io?subject=Premium%20Subscription%20Inquiry" class="block w-full text-center py-3 bg-ai-purple text-slate-950 font-bold rounded-full hover:bg-ai-blue transition-colors shadow-md shadow-ai-purple/30 text-sm">
+                            Subscribe Now
+                        </a>
+
+                        <ul class="mt-6 space-y-3 text-gray-300 text-sm">
+                            <li class="flex items-start">
+                                <i class="fas fa-infinity text-ai-purple mt-1 mr-3 flex-shrink-0"></i>
+                                <span><strong class="text-white">Unlimited Usage</strong> across all Agents</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-rocket text-ai-purple mt-1 mr-3 flex-shrink-0"></i>
+                                <span>Access to <strong class="text-white">New Beta Tools</strong> first</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-headset text-ai-purple mt-1 mr-3 flex-shrink-0"></i>
+                                <span>Priority Email & Chat Support</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-key text-ai-purple mt-1 mr-3 flex-shrink-0"></i>
+                                <span>Dedicated Developer API Access</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Plan 4: Enterprise / Custom -->
+                <div class="bg-slate-950 rounded-xl p-6 border-2 border-gray-800 transition-all duration-300 hover:border-ai-purple/50">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-2xl font-bold text-white">Custom Enterprise</h3>
+                        <p class="text-4xl font-extrabold text-ai-blue">Custom</p>
+                    </div>
+                    <p class="text-gray-400 mb-6">For bespoke AI application development and massive scale.</p>
+
+                    <a href="mailto:verveaistudio@atomicmail.io?subject=Enterprise%20and%20Custom%20Development%20Inquiry" class="block w-full text-center py-3 bg-ai-blue text-slate-950 font-bold rounded-full hover:bg-ai-purple transition-colors text-sm">
+                        Request a Quote
+                    </a>
+
+                    <ul class="mt-6 space-y-3 text-gray-300 text-sm">
+                        <li class="flex items-start">
+                            <i class="fas fa-cogs text-ai-blue mt-1 mr-3 flex-shrink-0"></i>
+                            <span><strong class="text-white">Dedicated AI App Development</strong></span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-database text-ai-blue mt-1 mr-3 flex-shrink-0"></i>
+                            <span>Custom model training and infrastructure</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-phone-alt text-ai-blue mt-1 mr-3 flex-shrink-0"></i>
+                            <span>24/7 Priority Phone Support</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Licensing Notes -->
+            <div class="mt-12 text-center border-t border-gray-800 pt-6">
+                <p class="text-gray-500 text-xs max-w-lg mx-auto">
+                    All premium subscriptions grant a non-exclusive, non-transferable license to use the Verve AI Studio applications. Contact us for detailed Enterprise service agreements.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content Area -->
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav border-b border-gray-800/50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo with dynamic content set by JS functions -->
+                <div class="flex items-center">
+                    <a href="#home" class="text-3xl font-extrabold tracking-tighter" id="nav-logo-text">
+                        <!-- Default Content: Verve AI Studio (Verve+AI: White, Studio: Gradient) -->
+                        <span class="text-white-force">Verve</span> <span class="text-white-force">AI</span> <span class="ai-gradient">Studio</span>
+                    </a>
+                </div>
+                
+                <!-- Desktop Links -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <!-- About Us link REMOVED -->
+                    <a href="#tools" class="text-gray-300 hover:text-ai-blue px-3 py-2 rounded-md text-base font-medium transition-colors">Our Tools</a>
+                    <a href="#services" class="text-gray-300 hover:text-ai-blue px-3 py-2 rounded-md text-base font-medium transition-colors">Custom AI</a>
+                    
+                    <!-- Updated Pricing Link to open the drawer -->
+                    <button onclick="openPricingPanel()" class="text-gray-300 hover:text-ai-purple px-3 py-2 rounded-md text-base font-medium transition-colors">
+                        Pricing
+                    </button>
+                    
+                    <a href="#contact" class="bg-ai-blue hover:bg-ai-purple text-slate-950 px-5 py-2 rounded-full text-base font-bold transition-all transform hover:scale-105">
+                        Start Building
+                    </a>
+                </div>
+                
+                <!-- Mobile Menu & Search Buttons -->
+                <div class="flex md:hidden items-center space-x-2">
+                    <!-- Search Button for Mobile -->
+                    <button type="button" onclick="scrollToToolsAndFocusSearch()" class="inline-flex items-center justify-center p-2 rounded-full text-gray-400 hover:text-white hover:bg-slate-800 focus:outline-none transition-colors">
+                        <i class="fas fa-search text-lg"></i>
+                    </button>
+                    <!-- Pricing Button for Mobile -->
+                    <button type="button" onclick="openPricingPanel()" class="inline-flex items-center justify-center p-2 rounded-full text-gray-400 hover:text-white hover:bg-slate-800 focus:outline-none transition-colors">
+                        <i class="fas fa-dollar-sign text-lg"></i>
+                    </button>
+                    <!-- Menu Icon Button -->
+                    <button type="button" onclick="toggleMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-slate-800 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden bg-slate-900 border-b border-gray-800" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-2 sm:px-3">
+                <!-- About Us link REMOVED from mobile menu -->
+                <a href="#tools" onclick="toggleMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-800">Our Tools</a>
+                <a href="#services" onclick="toggleMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-800">Custom AI</a>
+                <!-- Mobile Menu Pricing Link -->
+                <button onclick="openPricingPanel(); toggleMenu();" class="w-full text-left px-3 py-2 rounded-md text-base font-medium hover:bg-slate-800">Pricing</button>
+                
+                <a href="#contact" onclick="toggleMenu()" class="block w-full text-center bg-ai-blue mt-4 px-3 py-2 rounded-md text-base font-medium text-slate-950">Start Building</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="home" class="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+        <!-- Abstract Background Elements -->
+        <div class="absolute top-1/4 left-0 w-80 h-80 bg-cyan-500 rounded-full mix-blend-multiply filter blur-3xl opacity-5 animate-float"></div>
+        <div class="absolute bottom-1/4 right-0 w-80 h-80 bg-violet-500 rounded-full mix-blend-multiply filter blur-3xl opacity-5 animate-float" style="animation-delay: 3s;"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <div class="inline-block px-4 py-1.5 mb-6 rounded-full border border-ai-blue/50 bg-slate-900/50 text-sm font-semibold text-ai-blue uppercase tracking-widest">
+                Build & Utilize Next-Gen AI
+            </div>
+            <h1 class="text-6xl md:text-8xl font-extrabold tracking-tighter mb-8 leading-tight">
+                Tools You <span class="ai-gradient">Use.</span><br>
+                Apps You <span class="text-white">Create.</span>
+            </h1>
+            <p class="mt-4 max-w-3xl mx-auto text-xl text-gray-400 mb-12">
+                Access our powerful suite of AI agents and tools, or partner with us to engineer and launch your own proprietary AI applications and agents.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <!-- Button 1: Primary Action (Solid Cyan) -->
+                <a href="#tools" class="px-6 py-3 bg-ai-blue text-slate-950 font-bold rounded-full hover:bg-ai-purple transition-all transform hover:-translate-y-1 shadow-lg shadow-cyan-500/20">
+                    <i class="fas fa-magic mr-2"></i> Explore AI Tools
+                </a>
+                <!-- Button 2: Secondary Action (Purple Outline/Ghost Button) -->
+                <button onclick="openPricingPanel()" class="px-6 py-3 bg-transparent text-ai-purple font-bold rounded-full border-2 border-ai-purple hover:bg-ai-purple hover:text-slate-950 transition-all transform hover:-translate-y-1 shadow-lg shadow-ai-purple/20">
+                    <i class="fas fa-crown mr-2"></i> Pricing & Licenses
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Featured Tools Section -->
+    <section id="tools" class="py-24 bg-slate-900/50 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h2 class="text-4xl font-extrabold mb-4 text-white">Our Public <span class="text-ai-blue">AI Toolkit</span></h2>
+                <p class="text-gray-400 max-w-3xl mx-auto">Access our powerful, unlimited AI applications designed to streamline your productivity and fuel innovation.</p>
+            </div>
+
+            <!-- Single Responsive Search Input Field -->
+            <div class="relative mb-12 max-w-xl mx-auto">
+                <input type="text" id="app-search-input" onkeyup="filterApps(this.value)" 
+                    placeholder="Search apps by name or function..." 
+                    class="py-3 pl-12 pr-6 w-full bg-slate-800 rounded-full text-base text-white focus:ring-2 focus:ring-ai-blue focus:border-ai-blue border-gray-700 transition-all placeholder-gray-500">
+                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+            </div>
+            
+            <!-- App Cards Container -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-center" id="app-container">
+                
+                <!-- Tool Card 1: Syloq -->
+                <div class="bg-slate-900 rounded-xl border border-gray-800 tool-card app-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/10 relative">
+                    <!-- Discount Banner -->
+                    <div class="discount-banner">
+                        ⚡ LIMITED DISCOUNT: First 20 Users Only! ⚡
+                    </div>
+                    
+                    <div class="app-image aspect-video pt-10">
+                        <!-- Image URL: syloq.jpg -->
+                        <img src="syloq.jpg" 
+                             alt="Syloq AI Agent generating code for a website"
+                             onerror="this.onerror=null; this.src='https://placehold.co/400x200/22D3EE/000000?text=Syloq+AI';"
+                             class="w-full h-full object-cover rounded-t-xl border-b border-ai-blue/20">
+                    </div>
+                    <div class="p-6">
+                        <!-- UPDATED SLOGAN HERE -->
+                        <h3 class="app-name text-2xl font-bold text-white mb-2">Syloq: Turn Words into Apps.</h3>
+                        
+                        <!-- REVISED: Combined description with gradient applied to "Premium:" -->
+                        <p class="app-description text-gray-400 text-sm mb-4">
+                            Turn any prompt into fully working applications and websites in seconds &mdash; no code, no limits, no team. 
+                            <br><strong class="ai-gradient">Premium:</strong> One-time payment &rarr; Unlimited apps, unlimited tools, lifetime ownership & updates. Build forever, own everything.
+                        </p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                            <!-- UPDATED: Launch App Button -->
+                            <a href="https://syloq.verve.app/" target="_blank" onclick="launchApp(event, 'https://syloq.verve.app/')" class="flex-1 px-4 py-2 bg-ai-purple text-slate-950 font-bold rounded-full text-sm flex items-center justify-center hover:bg-ai-blue transition-colors whitespace-nowrap">
+                                <i class="fas fa-rocket mr-2 text-xs"></i> Launch App
+                            </a>
+                            <!-- LINKED TO SYLOQ PREMIUM CARD -->
+                            <button onclick="openPricingPanel('syloq-premium-card')" class="flex-1 px-4 py-2 border border-red-600 bg-red-600 text-white font-semibold rounded-full text-sm flex items-center justify-center hover:bg-red-700 transition-colors whitespace-nowrap shadow-md shadow-red-700/50">
+                                <i class="fas fa-tag mr-2 text-xs"></i> Lock In $39 Offer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Card 2: Aiko -->
+                <div class="bg-slate-900 rounded-xl border border-gray-800 tool-card app-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-pink-500/10 relative">
+                     <!-- Discount Banner -->
+                    <div class="discount-banner">
+                        ⚡ LIMITED DISCOUNT: First 20 Users Only! ⚡
+                    </div>
+
+                    <div class="app-image aspect-video pt-10">
+                         <!-- Image URL: aiko.jpg -->
+                        <img src="aiko.jpg" 
+                             alt="Aiko's pink-haired avatar"
+                             onerror="this.onerror=null; this.src='https://placehold.co/400x200/EC4899/000000?text=Aiko+AI+Girlfriend';"
+                             class="w-full h-full object-cover rounded-t-xl border-b border-pink-500/20">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="app-name text-2xl font-bold text-white mb-2">Aiko: Your Private AI Girlfriend</h3>
+                        <!-- All bolding uses <strong> tags correctly -->
+                        <p class="app-description text-gray-400 text-sm mb-4">Aiko is <strong>your private AI Girlfriend</strong>. She is designed for deep, personal conversations, and <strong>is your AI Girlfriend</strong>, personal assistant, creative partner, and emotional support system, specializing in <strong>Virtual Relationships</strong>. Aiko adapts and learns over time to better serve your unique needs.</p>
+                        <p class="text-gray-400 text-sm mb-4"><span class="font-bold text-pink-400">Includes a daily 100-message credit</span> for free trials. Lock in your limited time, lifetime deal below!</p>
+                        <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                            <!-- UPDATED: Launch App Button -->
+                            <a href="https://aiko.lastapp.dev/" target="_blank" onclick="launchApp(event, 'https://aiko.lastapp.dev/')" class="flex-1 px-4 py-2 bg-pink-600 text-slate-950 font-bold rounded-full text-sm flex items-center justify-center hover:bg-pink-400 transition-colors whitespace-nowrap">
+                                <i class="fas fa-rocket mr-2 text-xs"></i> Launch App
+                            </a>
+                            <!-- LINKED TO AIKO PREMIUM CARD -->
+                            <button onclick="openPricingPanel('aiko-premium-card')" class="flex-1 px-4 py-2 border border-red-600 bg-red-600 text-white font-semibold rounded-full text-sm flex items-center justify-center hover:bg-red-700 transition-colors whitespace-nowrap shadow-md shadow-red-700/50">
+                                <i class="fas fa-tag mr-2 text-xs"></i> Lock In $25 Offer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tool Card 3: Elara -->
+                <div class="bg-slate-900 rounded-xl border border-gray-800 tool-card app-card overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/10">
+                    <div class="app-image aspect-video">
+                        <!-- Image URL: Elara.jpg (UPDATED) -->
+                        <img src="Elara.jpg" 
+                             alt="Elara AI assistant visual representation"
+                             onerror="this.onerror=null; this.src='https://placehold.co/400x200/8B5CF6/000000?text=Elara+AI+Assistant';"
+                             class="w-full h-full object-cover rounded-t-xl border-b border-ai-blue/20">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="app-name text-2xl font-bold text-white mb-2">Elara: Reality, no blur.</h3>
+                        <!-- All bolding uses <strong> tags -->
+                        <p class="app-description text-gray-400 text-sm mb-4">Elara is the <strong>Advanced, Unlimited AI Assistant</strong>. It is completely <strong class="text-ai-blue">FREE</strong> and features <strong>no filters</strong>, real-time data access via <strong>Deepsearch</strong>, and the capacity for <strong>Deepthink</strong> analysis. It excels at unlimited chat, code generation, debugging, and complex research, providing reality without the blur.</p>
+                        <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                            <!-- UPDATED: Launch App Button (now the sole button) -->
+                            <a href="https://neptuneaivrv.lovable.app/" target="_blank" onclick="launchApp(event, 'https://neptuneaivrv.lovable.app/')" class="w-full px-4 py-2 bg-ai-purple text-slate-950 font-bold rounded-full text-sm flex items-center justify-center hover:bg-ai-blue transition-colors whitespace-nowrap">
+                                <i class="fas fa-rocket mr-2 text-xs"></i> Launch App
+                            </a>
+                            <!-- REMOVED: Buy Premium Button -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <p class="text-lg text-gray-300">Looking for a specialized tool? You can build it with us.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom Services Section -->
+    <section id="services" class="py-24 bg-slate-950 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <!-- Text Content -->
+                <div class="order-2 md:order-1">
+                    <h2 class="text-4xl font-extrabold mb-4 text-white">Bespoke <span class="text-ai-purple">AI App</span> Development</h2>
+                    <p class="text-lg text-gray-400 mb-8">
+                        You define the vision. We build the solution. We engineer proprietary, vertically integrated AI applications based purely on your detailed specifications, desired features, and agent persona.
+                    </p>
+                    
+                    <ul class="space-y-4 text-gray-300">
+                        <li class="flex items-start">
+                            <i class="fas fa-comments text-ai-blue mt-1 mr-3"></i>
+                            <div>
+                                <strong class="text-white">Define Scope & Persona:</strong> Tell us how the app should work, what features it needs, and the personality/tone of the AI agent.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-pencil-ruler text-ai-blue mt-1 mr-3"></i>
+                            <div>
+                                <strong class="text-white">Full-Stack AI Engineering:</strong> We develop the custom logic, integrate the necessary AI components, and build the complete user interface.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-shipping-fast text-ai-blue mt-1 mr-3"></i>
+                            <div>
+                                <strong class="text-white">Deployment & Hand-off:</strong> We deploy the ready-to-use application, ensuring seamless integration into your current business ecosystem.
+                            </div>
+                        </li>
+                    </ul>
+
+                    <a href="#contact" class="inline-block mt-8 bg-ai-purple hover:bg-ai-blue text-slate-950 font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-md shadow-ai-purple/30">
+                        Start Your Custom Project
+                    </a>
+                </div>
+                
+                <!-- Image / Diagram Placeholder -->
+                <div class="order-1 md:order-2 flex justify-center p-8">
+                    <div class="bg-slate-800/50 p-6 rounded-3xl border border-ai-purple/50 shadow-2xl shadow-ai-purple/10">
+                        <div class="text-center space-y-4">
+                            <div class="p-4 bg-slate-700 rounded-lg text-lg font-semibold flex items-center justify-center">
+                                <i class="fas fa-user-edit mr-3 text-ai-blue"></i> You Define Vision & Persona
+                            </div>
+                            <i class="fas fa-long-arrow-alt-down text-ai-purple text-2xl animate-bounce"></i>
+                            <div class="p-4 bg-slate-700 rounded-lg text-lg font-semibold flex items-center justify-center">
+                                <i class="fas fa-tools mr-3 text-ai-blue"></i> We Do Logic & UI Development
+                            </div>
+                            <i class="fas fa-long-arrow-alt-down text-ai-purple text-2xl animate-bounce" style="animation-delay: 0.5s;"></i>
+                            <div class="p-4 bg-ai-blue rounded-lg text-lg font-bold flex items-center justify-center text-slate-950">
+                                <i class="fas fa-check-circle mr-3"></i> Final AI App Delivered
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action / Contact Section -->
+    <section id="contact" class="py-24 bg-slate-900 border-t border-gray-800">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl md:text-5xl font-extrabold mb-6 text-white">Let's <span class="ai-gradient">Collaborate</span></h2>
+            <p class="text-gray-400 mb-12 text-xl max-w-2xl mx-auto">
+                Initiate your custom AI project or discuss a strategic partnership. Contact our team below.
+            </p>
+            
+            <div class="bg-slate-950 p-8 md:p-12 rounded-2xl border border-ai-blue/30 shadow-2xl shadow-ai-blue/10">
+                <h3 class="text-3xl font-bold mb-4 text-white">Project Inquiry</h3>
+                <p class="text-gray-400 mb-8 max-w-lg mx-auto">
+                    For all bespoke AI development inquiries and detailed proposals, please contact us directly.
+                </p>
+                <a href="mailto:verveaistudio@atomicmail.io?subject=Inquiry%20for%20Custom%20AI%20Project%20from%20Website" class="inline-block w-full md:w-auto bg-ai-blue hover:bg-ai-purple text-slate-950 font-bold py-3 px-8 rounded-full text-lg transition-all transform hover:scale-[1.02] shadow-md shadow-cyan-500/30">
+                    <i class="fas fa-envelope mr-2"></i> Email Us
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-slate-950 py-12 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+            <div class="mb-6 md:mb-0">
+                <!-- Footer Logo (Default State) -->
+                <span class="text-2xl font-bold tracking-tighter">
+                    <span class="text-white-force">Verve</span> <span class="text-white-force">AI</span> <span class="ai-gradient">Studio</span>
+                </span>
+                <p class="text-gray-500 text-sm mt-2">© 2025 Verve AI Studio. All rights reserved.</p>
+            </div>
+            <div class="flex space-x-6">
+                <!-- Email Icon -->
+                <a href="mailto:verveaistudio@atomicmail.io" class="text-gray-400 hover:text-ai-blue transition-colors text-xl" title="Email Us"><i class="fas fa-envelope"></i></a>
+                <!-- WhatsApp Icon -->
+                <a href="https://wa.me/8801838306305" class="text-gray-400 hover:text-ai-blue transition-colors text-xl" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <!-- X (Twitter) Icon -->
+                <a href="https://x.com/Verve_ai_?t=SG_MeNig2gIkQooQS_z5LQ&s=09" class="text-gray-400 hover:text-ai-blue transition-colors text-xl" title="X (Twitter)"><i class="fab fa-twitter"></i></a>
+                <!-- Instagram Icon -->
+                <a href="https://www.instagram.com/studio.verve.ai?igsh=dzVob3Z6cWJkdjJ3" class="text-gray-400 hover:text-ai-blue transition-colors text-xl" title="Instagram"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // --- Global Elements ---
+        const logoText = document.getElementById('nav-logo-text');
+        const pricingDrawer = document.getElementById('pricing-drawer');
+        const overlay = document.getElementById('overlay');
+        const body = document.body;
+        
+        // Logo HTML Definitions 
+        const studioLogoHtml = '<span class="text-white-force">Verve</span> <span class="text-white-force">AI</span> <span class="ai-gradient">Studio</span>';
+        const pricingLogoHtml = '<span class="text-white-force">Verve</span> <span class="text-white-force">AI</span> <span class="ai-gradient">Pricing</span>';
+
+        // --- PRICING Drawer Functions ---
+        
+        /**
+         * Opens the Pricing Drawer.
+         * @param {string} targetId - Optional ID of the element inside the drawer to scroll to.
+         */
+        function openPricingPanel(targetId = null) {
+            pricingDrawer.classList.add('is-open');
+            overlay.classList.add('is-open');
+            logoText.innerHTML = pricingLogoHtml;
+            body.style.overflow = 'hidden';
+
+            if (targetId) {
+                setTimeout(() => {
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        // Ensure we scroll the drawer content, not the whole window
+                        const scrollableContent = pricingDrawer.querySelector('.overflow-y-auto');
+                        if (scrollableContent) {
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }
+                }, 450); 
+            }
+        }
+
+        /**
+         * Closes the Pricing Drawer.
+         * @param {boolean} restoreLogo - Whether to restore the default logo text (default is true).
+         */
+        function closePricingPanel(restoreLogo = true) {
+            pricingDrawer.classList.remove('is-open');
+            overlay.classList.remove('is-open');
+            if (restoreLogo) {
+                logoText.innerHTML = studioLogoHtml;
+                body.style.overflow = '';
+            }
+        }
+
+        // --- General Functions ---
+
+        // Mobile Menu Toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Scroll to Tools and Focus Search
+        function scrollToToolsAndFocusSearch() {
+            const toolsSection = document.getElementById('tools');
+            const searchInput = document.getElementById('app-search-input'); 
+
+            if (toolsSection) {
+                toolsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                setTimeout(() => {
+                    if (searchInput) {
+                        searchInput.focus();
+                        searchInput.value = '';
+                        filterApps(''); 
+                    }
+                }, 500); 
+            }
+        }
+
+        // Real-Time App Filter
+        function filterApps(query) {
+            const filter = query.toLowerCase().trim();
+            const appCards = document.querySelectorAll('.app-card');
+
+            appCards.forEach(card => {
+                const nameElement = card.querySelector('.app-name');
+                const descElement = card.querySelector('.app-description');
+                
+                const name = nameElement ? nameElement.textContent.toLowerCase() : '';
+                const description = descElement ? descElement.textContent.toLowerCase() : '';
+                
+                if (filter === '') {
+                    card.classList.remove('hidden');
+                    return;
+                }
+
+                const isMatch = name.includes(filter) || description.includes(filter);
+
+                if (isMatch) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // Fix for iframe/preview external link restriction
+        function launchApp(event, url) {
+            event.preventDefault(); 
+            window.open(url, '_blank'); 
+        }
+        
+        // Add nav shadow on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 80) {
+                nav.classList.add('shadow-xl', 'border-gray-700');
+            } else {
+                nav.classList.remove('shadow-xl', 'border-gray-700');
+            }
+        });
+    </script>
+</body>
+</html>
+
